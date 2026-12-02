@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset
       xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
+      xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
 <url>
   <loc>https://dharmasitumorang.netlify.app/</loc>
-  <lastmod>2025-06-19T10:03:53+00:00</lastmod>
+  <lastmod>2026-12-02</lastmod>
+  <image:image>
+    <image:loc>https://dharmasitumorang.netlify.app/dist/assets/img/dharma-situmorang-web-developer-medan-1000.webp</image:loc>
+  </image:image>
+  <image:image>
+    <image:loc>https://dharmasitumorang.netlify.app/dist/assets/img/dharma-situmorang-di-atas-tebing-1400.webp</image:loc>
+  </image:image>
+  <image:image>
+    <image:loc>https://dharmasitumorang.netlify.app/dist/assets/img/dharma-situmorang-santai-padang-rumput-1000.webp</image:loc>
+  </image:image>
+  <image:image>
+    <image:loc>https://dharmasitumorang.netlify.app/dist/assets/portofolio/karaya-ekosistem-20-layanan-1-server-1280.webp</image:loc>
+  </image:image>
 </url>
-
 
 </urlset>
