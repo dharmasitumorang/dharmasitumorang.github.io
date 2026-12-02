@@ -1,0 +1,29 @@
+# systemd service untuk backend form kontak.
+# Salin ke /etc/systemd/system/kontak.service, sesuaikan path & user, lalu:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now kontak
+#   sudo journalctl -u kontak -f      # lihat log
+
+[Unit]
+Description=Portfolio contact form backend (Node.js)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/website-portofolio/server
+EnvironmentFile=/var/www/website-portofolio/server/.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+
+# Pengamanan dasar
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/www/website-portofolio/server/data
+
+[Install]
+WantedBy=multi-user.target

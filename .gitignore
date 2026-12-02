@@ -1,3 +1,7 @@
 node_modules
 # Claude Code (konfigurasi lokal)
 .claude/
+
+# Backend form kontak
+server/.env
+server/data/

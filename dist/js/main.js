@@ -30,11 +30,46 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-// ===== Form kontak (Netlify Forms, dikirim tanpa pindah halaman) =====
+// ===== Form kontak =====
+// 1. Coba backend VPS (Nginx -> Node.js) di data-endpoint, default /api/kontak.
+// 2. Kalau endpoint itu tidak ada (mis. situs berjalan di Netlify), kirim ke Netlify Forms.
 const form = document.getElementById('form-kontak');
 const statusEl = form.querySelector('.form-status');
 const submitBtn = form.querySelector('button[type="submit"]');
 const FALLBACK_EMAIL = 'dharmasitumorang5146@gmail.com';
+const VPS_ENDPOINT = form.dataset.endpoint || '/api/kontak';
+const NO_BACKEND = [404, 405, 501]; // tanda endpoint VPS tidak tersedia di host ini
+
+async function postForm(url, body) {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body,
+  });
+}
+
+async function sendMessage(body) {
+  let res = null;
+  try {
+    res = await postForm(VPS_ENDPOINT, body);
+  } catch (_) {
+    // jaringan/CORS gagal: lanjut ke Netlify
+  }
+  if (res && !NO_BACKEND.includes(res.status)) return res;
+  return postForm('/', body); // Netlify Forms
+}
+
+async function errorText(res) {
+  try {
+    const data = await res.json();
+    if (data && data.error) return data.error;
+  } catch (_) {}
+  return null;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
 
 function setStatus(type, html) {
   statusEl.className = 'form-status ' + type;
@@ -53,19 +88,19 @@ form.addEventListener('submit', async (e) => {
   setStatus('', '');
 
   try {
-    const res = await fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(new FormData(form)).toString(),
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const res = await sendMessage(new URLSearchParams(new FormData(form)).toString());
+    if (!res.ok) {
+      const msg = await errorText(res);
+      throw Object.assign(new Error('HTTP ' + res.status), { userMessage: msg });
+    }
 
     form.reset();
     setStatus('ok', '✓ Terima kasih! Pesan Anda sudah terkirim, saya akan membalas lewat email.');
   } catch (err) {
+    const reason = err.userMessage ? escapeHtml(err.userMessage) + ' ' : 'Maaf, pesan gagal terkirim. ';
     setStatus(
       'err',
-      `Maaf, pesan gagal terkirim. Coba lagi, atau email langsung ke <a href="mailto:${FALLBACK_EMAIL}">${FALLBACK_EMAIL}</a>.`
+      `${reason}Coba lagi, atau email langsung ke <a href="mailto:${FALLBACK_EMAIL}">${FALLBACK_EMAIL}</a>.`
     );
   } finally {
     submitBtn.disabled = false;

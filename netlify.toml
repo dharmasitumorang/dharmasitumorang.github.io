@@ -1,0 +1,12 @@
+# Jangan sajikan source backend & config deploy di Netlify
+[[redirects]]
+  from = "/server/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/deploy/*"
+  to = "/404"
+  status = 404
+  force = true
